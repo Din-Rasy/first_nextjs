@@ -1,36 +1,43 @@
 import ProjectCard from "@/components/ProjectCard";
 
-export default function ProjectsPage(){
-    return(
+type Project = {
+    id: number;
+    title: string;
+    description: string;
+    tech: string;
+};
+
+async function fetchProjects(): Promise<Project[]> {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_URL}/projects`, { cache: 'no-store' });
+    if (!res.ok) {
+        throw new Error('Failed to fetch projects');
+    }
+    return res.json();
+}
+
+export default async function ProjectsPage() {
+    const projects = await fetchProjects();
+
+    return (
         <main className="min-h-screen bg-gray-50 px-6 py-16">
             <section className="mx-auto max-w-6xl">
                 <h1 className="text-4xl font-bold text-gray-900">
-                    My Project
+                    My Projects
                 </h1>
-                <p className="mt-4 max-w-2xl text-lg text-gray-600">
-                    Here are some projects I have built while learning web development and data science.
+                <p className="mt-4 max-w-exl text-lg text-gray-600">
+                    These projects are loaded from my NestJS backend and PostgreSQL database.
                 </p>
+
                 <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    <ProjectCard
-                        id="1"
-                        title="Portfolio Website"
-                        description="A personal portfolio website website built to show my skill, projects, and contact information."
-                        tech="Next.js, React, Tailwind CSS"
-                    />
-
-                    <ProjectCard
-                        id="2"
-                        title="Data Dashboard"
-                        description="A dashboard project for analyzing data and showing insights using charts and KPIs."
-                        tech="Power BI, Python, SQL"
-                    />
-
-                    <ProjectCard
-                        id="3"
-                        title="Intership Web App"
-                        description="A web application idea for listing internships and allowing students to apply online."
-                        tech="Next.js, PostgreSQL, Prisma"
-                    />
+                    {projects.map((project) => (
+                        <ProjectCard 
+                        key={project.id} 
+                        id={String(project.id)}
+                        title={project.title} 
+                        description={project.description} 
+                        tech={project.tech}
+                        />
+                    ))}
                 </div>
             </section>
         </main>
